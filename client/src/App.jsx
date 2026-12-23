@@ -1,122 +1,121 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { SocketProvider } from './context/SocketContext';
+import ProtectedRoute from './components/common/ProtectedRoute';
+import PublicLayout from './layouts/PublicLayout';
+import DashboardLayout from './layouts/DashboardLayout';
+import HomePage from './pages/public/HomePage';
+import DoctorListingPage from './pages/public/DoctorListingPage';
+import DoctorBookingPage from './pages/public/DoctorBookingPage';
+import LoginPage from './pages/public/LoginPage';
+import RegisterPage from './pages/public/RegisterPage';
+import PatientAppointmentsPage from './pages/patient/PatientAppointmentsPage';
+import PostBookingPage from './pages/patient/PostBookingPage';
+import LiveQueuePage from './pages/patient/LiveQueuePage';
+import ReceptionistDashboardPage from './pages/receptionist/ReceptionistDashboardPage';
+import DoctorDashboardPage from './pages/doctor/DoctorDashboardPage';
+import ActiveConsultationPage from './pages/doctor/ActiveConsultationPage';
+import DoctorAppointmentsPage from './pages/doctor/DoctorAppointmentsPage';
+import DoctorPatientsPage from './pages/doctor/DoctorPatientsPage';
+import PatientDetailPage from './pages/doctor/PatientDetailPage';
+import DoctorReceptionistsPage from './pages/doctor/DoctorReceptionistsPage';
+import DoctorProfilePage from './pages/doctor/DoctorProfilePage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import ManageDoctorsPage from './pages/admin/ManageDoctorsPage';
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <AuthProvider>
+      <SocketProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Public Routes with Navbar & Footer */}
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/doctors" element={<DoctorListingPage />} />
+              <Route path="/doctors/:id" element={<DoctorBookingPage />} />
 
-      <div className="ticks"></div>
+              {/* Patient Protected Routes */}
+              <Route element={<ProtectedRoute allowedRoles={['PATIENT']} />}>
+                <Route
+                  path="/appointments"
+                  element={<PatientAppointmentsPage />}
+                />
+                <Route
+                  path="/booking-success/:id"
+                  element={<PostBookingPage />}
+                />
+                <Route path="/queue/:id" element={<LiveQueuePage />} />
+              </Route>
+            </Route>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            {/* Standalone Auth Routes */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            {/* Receptionist Protected Routes */}
+            <Route element={<ProtectedRoute allowedRoles={['RECEPTIONIST']} />}>
+              <Route element={<DashboardLayout />}>
+                <Route
+                  path="/receptionist/dashboard"
+                  element={<ReceptionistDashboardPage />}
+                />
+              </Route>
+            </Route>
+
+            {/* Doctor Protected Routes */}
+            <Route element={<ProtectedRoute allowedRoles={['DOCTOR']} />}>
+              <Route element={<DashboardLayout />}>
+                <Route
+                  path="/doctor/dashboard"
+                  element={<DoctorDashboardPage />}
+                />
+                <Route
+                  path="/doctor/consultation/:id"
+                  element={<ActiveConsultationPage />}
+                />
+                <Route
+                  path="/doctor/appointments"
+                  element={<DoctorAppointmentsPage />}
+                />
+                <Route
+                  path="/doctor/patients"
+                  element={<DoctorPatientsPage />}
+                />
+                <Route
+                  path="/doctor/patients/:id"
+                  element={<PatientDetailPage />}
+                />
+                <Route
+                  path="/doctor/receptionists"
+                  element={<DoctorReceptionistsPage />}
+                />
+                <Route
+                  path="/doctor/profile"
+                  element={<DoctorProfilePage />}
+                />
+              </Route>
+            </Route>
+
+            {/* Super Admin Protected Routes */}
+            <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN']} />}>
+              <Route element={<DashboardLayout />}>
+                <Route
+                  path="/admin/dashboard"
+                  element={<AdminDashboardPage />}
+                />
+                <Route
+                  path="/admin/doctors"
+                  element={<ManageDoctorsPage />}
+                />
+              </Route>
+            </Route>
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </SocketProvider>
+    </AuthProvider>
+  );
 }
-
-export default App
