@@ -332,3 +332,59 @@ exports.submitReview = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.getMyAppointments = async (req, res, next) => {
+  try {
+    const patientId = req.user._id;
+
+    const appointments = await Appointment.find({ patientId })
+      .populate('doctorId', 'name speciality clinicName')
+      .sort({ date: -1, startTime: -1 })
+      .lean();
+
+    const appointmentIds = appointments.map((a) => a._id);
+    const reviews = await Review.find({
+      appointmentId: { $in: appointmentIds },
+    })
+      .select('appointmentId rating comment createdAt')
+      .lean();
+
+    const reviewMap = {};
+    reviews.forEach((r) => {
+      reviewMap[String(r.appointmentId)] = {
+        _id: r._id,
+        rating: r.rating,
+        comment: r.comment,
+        createdAt: r.createdAt,
+      };
+    });
+
+    const formatted = appointments.map((a) => {
+      const review = reviewMap[String(a._id)] || null;
+      return {
+        _id: a._id,
+        doctorId: a.doctorId,
+        date: a.date,
+        startTime: a.startTime,
+        endTime: a.endTime,
+        visitType: a.visitType,
+        status: a.status,
+        queueNumber: a.queueNumber,
+        remarks: a.remarks,
+        feeAmount: a.feeAmount,
+        doctorNotes: a.doctorNotes,
+        prescriptionText: a.prescriptionText,
+        prescriptionUrl: a.prescriptionUrl,
+        hasReview: Boolean(review),
+        review,
+      };
+    });
+
+    res.status(200).json({
+      success: true,
+      appointments: formatted,
+    });
+  } catch (err) {
+    next(err);
+  }
+};

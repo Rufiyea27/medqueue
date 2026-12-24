@@ -1,8 +1,5 @@
-const express = require('express');
-const router = express.Router();
-const { protect } = require('../middleware/authMiddleware');
-const { authorize } = require('../middleware/roleMiddleware');
 const {
+  getMyAppointments,
   bookAppointment,
   rescheduleAppointment,
   cancelAppointment,
@@ -12,6 +9,7 @@ const {
 
 router.use(protect);
 
+router.get('/', authorize('PATIENT'), getMyAppointments);
 router.post('/', authorize('PATIENT'), bookAppointment);
 router.patch('/:id/reschedule', authorize('PATIENT'), rescheduleAppointment);
 router.patch(
@@ -21,5 +19,3 @@ router.patch(
 );
 router.get('/:id/queue', authorize('PATIENT'), getQueueStatus);
 router.post('/:id/review', authorize('PATIENT'), submitReview);
-
-module.exports = router;

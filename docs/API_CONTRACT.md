@@ -250,7 +250,42 @@
   ]
 }
 ```
+### `GET /api/appointments`
+- **Role:** `PATIENT`
+- **Description:** Returns all appointments for the logged-in patient, sorted newest date/slot first, with populated doctor summary and attached review (if submitted).
+- **Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "appointments": [
+    {
+      "_id": "66f300000000000000000100",
+      "doctorId": {
+        "_id": "66f200000000000000000010",
+        "name": "Dr. Priya Mehta",
+        "speciality": "Dermatologist",
+        "clinicName": "GlowSkin Clinic"
+      },
+      "date": "2026-12-21",
+      "startTime": "09:30",
+      "endTime": "09:45",
+      "visitType": "IN_CLINIC",
+      "status": "COMPLETED",
+      "queueNumber": 3,
+      "remarks": "Skin rash on forearm for 4 days",
+      "feeAmount": 600,
+      "doctorNotes": "Contact dermatitis.",
+      "prescriptionText": "Hydrocortisone 1% cream BD x 7 days",
+      "prescriptionUrl": "https://...",
+      "hasReview": false,
+      "review": null
+    }
+  ]
+}
+---
 
+###
+```
 ### `POST /api/appointments`
 - **Role:** `PATIENT`
 - **Note:** Backend enforces a compound unique index on `(doctorId, date, startTime)` where `status != 'CANCELLED'` to prevent double-booking.
